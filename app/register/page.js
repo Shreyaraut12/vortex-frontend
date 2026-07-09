@@ -15,7 +15,7 @@ export default function Register() {
     setError('')
     
     try {
-      const response = await fetch('http://localhost:5000/auth/signup', {
+      const response = await fetch('https://vortex-backend-w9xr.onrender.com/auth/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

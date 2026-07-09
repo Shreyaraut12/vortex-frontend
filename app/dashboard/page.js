@@ -19,7 +19,7 @@ export default function Dashboard() {
   }, [])
 
   const fetchRepos = async (token) => {
-    const response = await fetch('http://localhost:5000/repos/list', {
+    const response = await fetch('https://vortex-backend-w9xr.onrender.com/repos/list', {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -30,7 +30,7 @@ export default function Dashboard() {
 
     const createRepo = async () => {
     const token = localStorage.getItem('token')
-    const response = await fetch('http://localhost:5000/repos/create', {
+    const response = await fetch('https://vortex-backend-w9xr.onrender.com/repos/create', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

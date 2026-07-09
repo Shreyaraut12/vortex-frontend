@@ -24,7 +24,7 @@ const [aiLoading, setAiLoading] = useState(false)
   }, [])
 
   const fetchCommits = async (token) => {
-    const response = await fetch(`http://localhost:5000/commits/${id}`, {
+    const response = await fetch(`https://vortex-backend-w9xr.onrender.com/commits/${id}`, {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -37,7 +37,7 @@ const [aiLoading, setAiLoading] = useState(false)
   const token = localStorage.getItem('token')
   const filesArray = commitFiles.split(',').map(f => f.trim())
   
-  const response = await fetch('http://localhost:5000/commits/create', {
+  const response = await fetch('https://vortex-backend-w9xr.onrender.com/commits/create', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -66,7 +66,7 @@ const generateCommitMessage = async () => {
     const token = localStorage.getItem('token')
     const filesArray = commitFiles.split(',').map(f => f.trim())
     
-    const response = await fetch('http://localhost:5000/ai/generate-commit', {
+    const response = await fetch('https://vortex-backend-w9xr.onrender.com/ai/generate-commit', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
