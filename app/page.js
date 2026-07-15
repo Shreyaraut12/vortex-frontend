@@ -41,9 +41,9 @@ className="relative flex flex-col items-center justify-center text-center px-8 p
         </div>
 
         {/* Heading */}
-       <h1 className="text-6xl font-bold leading-tight max-w-3xl mb-6 tracking-tight">
+     <h1 className="text-6xl font-bold leading-tight max-w-3xl mb-6 tracking-tight">
   Understand Git from the{' '}
-  <span className="italic font-light text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400">
+  <span className="italic font-light text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 py-2 inline-block">
     inside out
   </span>
 </h1>
@@ -57,8 +57,8 @@ className="relative flex flex-col items-center justify-center text-center px-8 p
 
         {/* CTA */}
         <div className="flex gap-3 mb-20">
-          <a href="/register" className="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-lg text-sm font-medium transition-colors">
-            Start for free
+          <a href="/learn" className="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-lg text-sm font-medium transition-colors">
+            Start learning
           </a>
           <a href="/login" className="border border-white/10 hover:border-white/20 bg-white/5 px-6 py-3 rounded-lg text-sm font-medium transition-colors text-gray-300">
             Sign in
