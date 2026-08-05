@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -8,22 +9,17 @@ export default function Login() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const { login } = useAuth()
 
   const handleLogin = async () => {
     setLoading(true)
     setError('')
     try {
-      const response = await fetch('https://vortex-backend-w9xr.onrender.com/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      })
-      const data = await response.json()
-      if(!response.ok) {
-        setError(data.message)
+      const result = await login(email, password)
+      if(!result.ok) {
+        setError(result.data.message)
         return
       }
-      localStorage.setItem('token', data.token)
       const level = localStorage.getItem('selectedLevel')
       if(level) {
         router.push(`/learn/${level}`)

@@ -1,57 +1,31 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { useRepos } from '@/hooks/useRepos'
 
 export default function Dashboard() {
-  const [repos, setRepos] = useState([])
   const router = useRouter()
+  const { repos, createRepo: createRepoRequest } = useRepos()
   const [showForm, setShowForm] = useState(false)
   const [repoName, setRepoName] = useState('')
   const [repoDesc, setRepoDesc] = useState('')
 
-  useEffect(() => {
-    const token = localStorage.getItem('token')
-    if(!token) {
-      router.push('/login')
-      return
-    }
-    fetchRepos(token)
-  }, [])
-
-  const fetchRepos = async (token) => {
-    const response = await fetch('https://vortex-backend-w9xr.onrender.com/repos/list', {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
-    })
-    const data = await response.json()
-    setRepos(data.repos)
-  }
-
   const createRepo = async () => {
-    const token = localStorage.getItem('token')
-    const response = await fetch('https://vortex-backend-w9xr.onrender.com/repos/create', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        name: repoName,
-        description: repoDesc,
-        visibility: true
-      })
+    const result = await createRepoRequest({
+      name: repoName,
+      description: repoDesc,
+      visibility: true
     })
-    const data = await response.json()
-    if(response.ok) {
+    if(result.ok) {
       setShowForm(false)
       setRepoName('')
       setRepoDesc('')
-      fetchRepos(token)
     }
   }
 
   return (
+    <ProtectedRoute redirectTo="/login">
     <div className="min-h-screen bg-gray-900 text-white p-8">
 
       {/* Header */}
@@ -118,5 +92,6 @@ export default function Dashboard() {
       </div>
 
     </div>
+    </ProtectedRoute>
   )
 }

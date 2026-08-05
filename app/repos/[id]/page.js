@@ -1,12 +1,17 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { useAuth } from '@/hooks/useAuth'
+import * as commitApi from '@/lib/api/commit'
+import * as aiApi from '@/lib/api/ai'
 
 export default function RepoPage() {
   const [commits, setCommits] = useState([])
   const [repoName, setRepoName] = useState('')
   const { id } = useParams()
   const router = useRouter()
+  const { token } = useAuth()
   const [showCommitForm, setShowCommitForm] = useState(false)
 const [commitMessage, setCommitMessage] = useState('')
 const [commitFiles, setCommitFiles] = useState('')
@@ -14,77 +19,53 @@ const [aiSuggestion, setAiSuggestion] = useState('')
 const [aiExplanation, setAiExplanation] = useState('')
 const [aiLoading, setAiLoading] = useState(false)
 
-  useEffect(() => {
-    const token = localStorage.getItem('token')
-    if(!token) {
-      router.push('/login')
-      return
+  const fetchCommits = useCallback(async () => {
+    const result = await commitApi.listCommits(id)
+    if(result.ok) {
+      setCommits(result.data.commits)
     }
-    fetchCommits(token)
-  }, [])
+  }, [id])
 
-  const fetchCommits = async (token) => {
-    const response = await fetch(`https://vortex-backend-w9xr.onrender.com/commits/${id}`, {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
-    })
-    const data = await response.json()
-    setCommits(data.commits)
-  }
+  useEffect(() => {
+    if(!token) return
+    fetchCommits()
+  }, [token, fetchCommits])
 
   const createCommit = async () => {
-  const token = localStorage.getItem('token')
   const filesArray = commitFiles.split(',').map(f => f.trim())
-  
-  const response = await fetch('https://vortex-backend-w9xr.onrender.com/commits/create', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    },
-    body: JSON.stringify({
-      message: commitMessage,
-      repoId: id,
-      files: filesArray
-    })
+
+  const result = await commitApi.createCommit({
+    message: commitMessage,
+    repoId: id,
+    files: filesArray
   })
 
-  const data = await response.json()
-  if(response.ok) {
+  if(result.ok) {
     setShowCommitForm(false)
     setCommitMessage('')
     setCommitFiles('')
-    fetchCommits(token)  // refresh!!
+    fetchCommits()  // refresh!!
   }
 }
 
 const generateCommitMessage = async () => {
     if(!commitFiles) return
-    
+
     setAiLoading(true)
-    const token = localStorage.getItem('token')
     const filesArray = commitFiles.split(',').map(f => f.trim())
-    
-    const response = await fetch('https://vortex-backend-w9xr.onrender.com/ai/generate-commit', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({ files: filesArray })
-    })
-    
-    const data = await response.json()
-    setAiSuggestion(data.message)
-    setAiExplanation(data.explanation)
-    setCommitMessage(data.message)
+
+    const result = await aiApi.generateCommitMessage(filesArray)
+
+    setAiSuggestion(result.data.message)
+    setAiExplanation(result.data.explanation)
+    setCommitMessage(result.data.message)
     setAiLoading(false)
 }
 
   return (
+    <ProtectedRoute redirectTo="/login">
     <div className="min-h-screen bg-gray-900 text-white p-8">
-      
+
       {/* Back button */}
       <button
         onClick={() => router.push('/dashboard')}
@@ -186,5 +167,6 @@ const generateCommitMessage = async () => {
       )}
 
     </div>
+    </ProtectedRoute>
   )
 }
