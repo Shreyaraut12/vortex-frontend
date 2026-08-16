@@ -1,32 +1,24 @@
 'use client'
 import { useRouter } from 'next/navigation'
+import { useAuth } from '@/hooks/useAuth'
+import { AppShell } from '@/components/shell/AppShell'
+import { LEARNING_LEVELS } from '@/constants/curriculum'
 
 export default function Learn() {
   const router = useRouter()
+  const { token } = useAuth()
 
-  const levels = [
-    {
-      command: 'git init',
-      name: 'Init',
-      desc: 'Perfect for absolute beginners. Learn what Git is, why it exists, and how to use it for the first time.',
-      topics: ['What is Git?', 'Git vs GitHub', 'Your first repo', 'Making commits'],
-      available: true,
-    },
-    {
-      command: 'git commit',
-      name: 'Commit',
-      desc: 'For developers who know the basics. Learn branching, merging, and team workflows.',
-      topics: ['Branching', 'Merging', 'Pull Requests', 'Conflicts'],
-      available: false,
-    },
-    {
-      command: 'git merge',
-      name: 'Merge',
-      desc: 'Master Git internals. Understand SHA hashing, rebase, cherry-pick and advanced workflows.',
-      topics: ['Git internals', 'Rebase', 'Cherry-pick', 'SHA hashing'],
-      available: false,
+  const levels = LEARNING_LEVELS
+
+  const chooseLevel = (level) => {
+    if (!level.available) return
+    if (token) {
+      router.push(level.missionsRoute)
+    } else {
+      localStorage.setItem('selectedLevel', level.id)
+      router.push('/register')
     }
-  ]
+  }
 
   return (
     <div
@@ -36,20 +28,24 @@ export default function Learn() {
       }}
     >
       {/* Navbar */}
-      <div className="flex justify-between items-center px-8 py-5 border-b border-white/5">
-        <a href="/" className="flex items-center gap-2">
-          <div className="w-5 h-5 bg-blue-500 rounded-sm rotate-12"/>
-          <span className="text-sm font-semibold">Vortex</span>
-        </a>
-        <div className="flex items-center gap-4">
-          <a href="/login" className="text-sm text-gray-400 hover:text-white transition-colors">
-            Sign in
+      {token ? (
+        <AppShell />
+      ) : (
+        <div className="flex justify-between items-center px-8 py-5 border-b border-white/5">
+          <a href="/" className="flex items-center gap-2">
+            <div className="w-5 h-5 bg-blue-500 rounded-sm rotate-12"/>
+            <span className="text-sm font-semibold">Vortex</span>
           </a>
-          <a href="/register" className="text-sm bg-white text-black px-4 py-1.5 rounded-full font-medium hover:bg-gray-100 transition-colors">
-            Get started
-          </a>
+          <div className="flex items-center gap-4">
+            <a href="/login" className="text-sm text-gray-400 hover:text-white transition-colors">
+              Sign in
+            </a>
+            <a href="/register" className="text-sm bg-white text-black px-4 py-1.5 rounded-full font-medium hover:bg-gray-100 transition-colors">
+              Get started
+            </a>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Main content */}
       <div className="flex-1 flex flex-col justify-center max-w-5xl mx-auto w-full px-8 py-8">
@@ -68,13 +64,8 @@ export default function Learn() {
         <div className="grid md:grid-cols-3 gap-5">
           {levels.map(level => (
             <div
-              key={level.name}
-              onClick={() => {
-                if(level.available) {
-                  localStorage.setItem('selectedLevel', 'beginner')
-                  router.push('/register')
-                }
-              }}
+              key={level.id}
+              onClick={() => chooseLevel(level)}
               className={`rounded-2xl p-6 border transition-all relative
                 ${level.available
                   ? 'border-indigo-500/30 bg-indigo-500/5 hover:border-indigo-500/50 hover:bg-indigo-500/10 cursor-pointer'
@@ -117,7 +108,7 @@ export default function Learn() {
         <p className="text-center text-gray-600 text-xs mt-8">
           More levels coming soon. Built in public on{' '}
           
-            <a href="https://github.com/Shreyaraut12/vortex-Backend"
+            <a href="https://github.com/Shreyaraut12/vortex-backend"
             className="text-gray-500 hover:text-gray-300 transition-colors"
           >
             GitHub
